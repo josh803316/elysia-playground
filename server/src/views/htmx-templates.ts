@@ -406,6 +406,11 @@ document.body.addEventListener('htmx:config:request', (evt) => {
         localStorage.removeItem('adminApiKey');
         if (window.updateAdminNav) window.updateAdminNav();
       }
+      var src = ctx && ctx.sourceElement;
+      if (src && src.closest && src.closest('#note-modal') && status >= 200 && status < 300) {
+        var mc = document.getElementById('modal-container');
+        if (mc) mc.innerHTML = '';
+      }
     });
     document.addEventListener('click', function(evt) {
       var btn = evt.target.closest && evt.target.closest('.htmx-code-toggle');
@@ -862,7 +867,7 @@ export function newNoteModal(): string {
           hx-post="/htmx/notes" 
           hx-target="#notes-grid"
           hx-swap="afterbegin"
-          hx-on::after-request="if(event.detail.successful) document.getElementById('modal-container').innerHTML = ''"
+          hx-on:htmx:after:request="if(event.detail?.ctx?.response?.ok ?? event.detail?.successful) document.getElementById('modal-container').innerHTML = ''"
           class="p-6 space-y-4"
         >
           <div>
@@ -934,7 +939,7 @@ export function editNoteModal(note: Note): string {
           hx-put="/htmx/notes/${note.id}" 
           hx-target="#note-${note.id}"
           hx-swap="outerHTML"
-          hx-on::after-request="if(event.detail.successful) document.getElementById('modal-container').innerHTML = ''"
+          hx-on:htmx:after:request="if(event.detail?.ctx?.response?.ok ?? event.detail?.successful) document.getElementById('modal-container').innerHTML = ''"
           class="p-6 space-y-4"
         >
           <div>
@@ -1084,7 +1089,7 @@ export function editPrivateNoteModal(note: Note): string {
           hx-put="/htmx/private-notes/${note.id}"
           hx-target="#private-note-${note.id}"
           hx-swap="outerHTML"
-          hx-on::after-request="if(event.detail.successful) document.getElementById('modal-container').innerHTML = ''"
+          hx-on:htmx:after:request="if(event.detail?.ctx?.response?.ok ?? event.detail?.successful) document.getElementById('modal-container').innerHTML = ''"
           class="p-6 space-y-4"
         >
           <div>
@@ -1150,7 +1155,7 @@ export function newPrivateNoteModal(): string {
           hx-put="/htmx/private-notes" 
           hx-target="#private-notes-container"
           hx-swap="innerHTML"
-          hx-on::after-request="if(event.detail.successful) document.getElementById('modal-container').innerHTML = ''"
+          hx-on:htmx:after:request="if(event.detail?.ctx?.response?.ok ?? event.detail?.successful) document.getElementById('modal-container').innerHTML = ''"
           class="p-6 space-y-4"
         >
           <div>
