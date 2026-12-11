@@ -77,11 +77,11 @@ export function useLogger(app: AnyElysia) {
   // until that plugin ships an Elysia 2 build; keep Pino for console.
   const requestTimes = new Map<string, number>()
 
-  app.request(({ request }) => {
+  app.onRequest(({ request }) => {
     requestTimes.set(request.url, performance.now())
   })
 
-  app.afterResponse(({ request }) => {
+  app.onAfterResponse(({ request }) => {
     const startTime = requestTimes.get(request.url)
     if (startTime) {
       requestTimes.delete(request.url)

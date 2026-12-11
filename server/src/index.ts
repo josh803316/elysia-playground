@@ -27,7 +27,7 @@ import { useLogger } from './middleware/logger.middleware.js'
 import { renderAllPage } from './views/all-page.js'
 
 // Helper to safely get error message
-const getErrorMessage = (error: any): string => {
+const getErrorMessage = (error: unknown): string => {
   if (error instanceof Error) return error.message
   if (typeof error === 'object' && error !== null && 'message' in error)
     return String(error.message)
@@ -62,7 +62,7 @@ const api = new Elysia({ prefix: '/api' })
     {
       beforeHandle: apiKeyGuard,
     },
-    async () => {
+    () => {
       return {
         success: true,
         message: 'API Key authentication successful',
@@ -71,7 +71,7 @@ const api = new Elysia({ prefix: '/api' })
       }
     }
   )
-  .error(({ error, request }) => {
+  .onError(({ error, request }) => {
     const url = new URL(request.url)
     const errorMsg = getErrorMessage(error)
     const _kind =
@@ -193,7 +193,9 @@ useLogger(app)
 // Continue with other middleware and routes
 app
   // Cast plugin instances to any to avoid cross-package Elysia type incompatibilities
+  // biome-ignore lint/suspicious/noExplicitAny: cross-package Elysia plugin types
   .use(opentelemetry() as any)
+  // biome-ignore lint/suspicious/noExplicitAny: cross-package Elysia plugin types
   .use(openapi() as any)
   // Clerk plugin: include request origin in authorizedParties so same-host tokens (e.g. Vercel deployment URL) are accepted.
   .use(
@@ -208,10 +210,11 @@ app
     cors({
       origin: allowedOrigins,
       credentials: true,
+      // biome-ignore lint/suspicious/noExplicitAny: cross-package Elysia plugin types
     }) as any
   )
   // Add request tracking for debugging
-  .request(({ request }) => {
+  .onRequest(({ request }) => {
     const _url = new URL(request.url)
   })
   .derive(async () => {
@@ -220,7 +223,7 @@ app
     const db = await getDB()
     return { db }
   })
-  .error(({ error, request }) => {
+  .onError(({ error, request }) => {
     const url = new URL(request.url)
     const errorMsg = getErrorMessage(error)
     const _kind =
