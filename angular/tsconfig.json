@@ -4,6 +4,7 @@
   "extends": "@josh803316/shared-config/tsconfig/ui.json",
   "compileOnSave": false,
   "compilerOptions": {
+    "allowImportingTsExtensions": false,
     "verbatimModuleSyntax": false,
     "strict": true,
     "noImplicitOverride": true,
